@@ -1,0 +1,123 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Andika, Arial, sans-serif;
+    background: #ffffff;
+    display: grid;
+    place-items: center;
+}
+
+.auth-container {
+    width: min(90%, 400px);
+    padding: 30px 20px;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.auth-form p {
+    margin-bottom: 24px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+input:not([type="hidden"]) {
+    width: 100%;
+    padding: 15px;
+    font: inherit;
+    border: 1px solid #dddddd;
+    box-shadow: 0 3px 4px #00000020;
+}
+
+input:focus {
+    outline: 2px solid #076807;
+    outline-offset: 2px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    background: #076807;
+    color: white;
+    border: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.auth-links {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+}
+
+.auth-links a {
+    color: #076807;
+}
+
+.alert {
+    padding: 12px;
+    margin-bottom: 15px;
+    background: #f3f7f3;
+    border-left: 4px solid #076807;
+}
+
+.alert.error,
+.errorlist {
+    color: #a32020;
+}
+
+.alert.error {
+    background: #fff0f0;
+    border-left-color: #a32020;
+}
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 75px;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    width: auto;
+    padding: 8px;
+    background: transparent;
+    color: #076807;
+    font-size: 14px;
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid #076807;
+}
+
+.forgot-password-link {
+    text-align: right;
+    margin-top: -14px;
+    margin-bottom: 24px;
+}
+
+.forgot-password-link a {
+    color: #076807;
+    font-size: 13px;
+}

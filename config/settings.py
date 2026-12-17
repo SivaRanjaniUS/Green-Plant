@@ -143,3 +143,17 @@ AUTH_USER_MODEL = "accounts.User"
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Authentication settings
+
+LOGIN_URL = "accounts:sign_in"
+
+LOGIN_REDIRECT_URL = "accounts:sign_in_success"
+
+LOGOUT_REDIRECT_URL = "accounts:sign_in"
+
+PASSWORD_RESET_TIMEOUT = 3600
+
+DEFAULT_FROM_EMAIL = "Green Plant <no-reply@greenplant.example>"
+
+SECURE_REFERRER_POLICY = "strict-origin"

@@ -1,0 +1,152 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ title }} | Green Plant</title>
+
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+
+</head>
+
+<body>
+
+    <main class="auth-container">
+
+        <h1>{{ title }}</h1>
+
+        {% if messages %}
+
+        {% for message in messages %}
+
+        <div class="alert {{ message.tags }}" role="status">
+
+            {{ message }}
+
+        </div>
+
+        {% endfor %}
+
+        {% endif %}
+
+        {% if mode == "success" %}
+
+        <p>Welcome to Green Plant!</p>
+
+        <p>{{ request.user.email }}</p>
+
+        <form method="post" action="{% url 'accounts:sign_out' %}">
+
+            {% csrf_token %}
+
+            <button type="submit">
+                SIGN OUT
+            </button>
+
+        </form>
+        {% elif mode == "reset_done" %}
+
+        <div class="alert">
+            If an eligible account exists, a password
+            reset link will be sent to your email.
+        </div>
+
+        <div class="auth-links">
+            <a href="{% url 'accounts:sign_in' %}">
+                Back to sign in
+            </a>
+        </div>
+
+        {% elif mode == "reset_complete" %}
+
+        <div class="alert">
+            Your password has been reset successfully.
+        </div>
+
+        <div class="auth-links">
+            <a href="{% url 'accounts:sign_in' %}">
+                Sign in with your new password
+            </a>
+        </div>
+
+        {% elif mode == "reset_confirm" and not validlink %}
+
+        <div class="alert error">
+            This password reset link is invalid or expired.
+        </div>
+
+        <div class="auth-links">
+            <a href="{% url 'accounts:password_reset' %}">
+                Request a new reset link
+            </a>
+        </div>
+
+        {% else %}
+
+        <form method="post" class="auth-form">
+
+            {% csrf_token %}
+
+            <input type="hidden" name="next" value="{{ next }}">
+
+            {{ form.as_p }}
+
+            {% if mode == "sign_in" %}
+
+    <div class="forgot-password-link">
+        <a href="{% url 'accounts:password_reset' %}">
+            Forgot password?
+        </a>
+    </div>
+
+{% endif %}
+
+            <button type="submit">
+                {{ button_text }}
+            </button>
+
+        </form>
+
+        <div class="auth-links">
+
+    {% if mode == "sign_in" %}
+
+        <a href="{% url 'accounts:create_account' %}?next={{ next|urlencode }}">
+            New customer? Create account
+        </a>
+
+    {% elif mode == "register" %}
+
+        <a href="{% url 'accounts:resend_verification' %}?next={{ next|urlencode }}">
+            Resend verification email
+        </a>
+
+        <a href="{% url 'accounts:sign_in' %}?next={{ next|urlencode }}">
+            Back to sign in
+        </a>
+
+    {% else %}
+
+        <a href="{% url 'accounts:sign_in' %}?next={{ next|urlencode }}">
+            Back to sign in
+        </a>
+
+    {% endif %}
+
+</div>
+
+        {% endif %}
+
+    </main>
+
+    <script src="{% static 'js/auth.js' %}"></script>
+
+</body>
+
+</html>
