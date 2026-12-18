@@ -1,0 +1,18 @@
+{% load static %}
+<article class="product-card">
+    <a class="product-card-image" href="{% url 'catalog:product_detail' product.slug %}">
+        {% with picture=product.images.all.0 %}
+            {% if picture %}
+                <img src="{{ picture.image.url }}" alt="{{ picture.alt_text|default:product.name }}" loading="lazy" data-fallback="{% static 'img/ui/placeholder.png' %}">
+            {% else %}
+                <img src="{% static 'img/ui/placeholder.png' %}" alt="Product image not available" loading="lazy">
+            {% endif %}
+        {% endwith %}
+    </a>
+    <h3>{{ product.name }} - {{ product.size_label }}</h3>
+    <p class="card-price">
+        {% if product.sale_price %}<del>₹{{ product.price|floatformat:2 }}</del>{% endif %}
+        ₹{{ product.current_price|floatformat:2 }}
+    </p>
+    <a class="button button-yellow card-button" href="{% url 'catalog:product_detail' product.slug %}">Shop Now</a>
+</article>

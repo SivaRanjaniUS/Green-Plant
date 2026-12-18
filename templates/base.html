@@ -1,0 +1,411 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}{{ site_settings.site_name }}{% endblock %}</title>
+
+    {% if site_settings.favicon %}
+    <link rel="icon" href="{{ site_settings.favicon.url }}">
+    {% endif %}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/storefront.css' %}">
+    <script src="{% static 'js/storefront.js' %}" defer></script>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <header class="site-header">
+
+        <div class="header-main">
+
+            <a class="brand"
+               href="{% url 'core:home' %}"
+               aria-label="{{ site_settings.site_name }} home">
+
+                {% if site_settings.header_logo %}
+                <img class="brand-logo"
+                     data-brand-image
+                     src="{{ site_settings.header_logo.url }}"
+                     alt="{{ site_settings.site_name }}">
+                {% endif %}
+
+                <span class="brand-fallback" {% if site_settings.header_logo %}hidden{% endif %}>
+                    <strong>{{ site_settings.site_name }}</strong>
+                    <small>{{ site_settings.tagline }}</small>
+                </span>
+
+            </a>
+
+            <form class="site-search"
+                  action="{% url 'catalog:search' %}"
+                  method="get"
+                  role="search">
+
+                <label class="sr-only" for="site-search">
+                    Search products
+                </label>
+
+                <input id="site-search"
+                       name="q"
+                       type="search"
+                       placeholder="SEARCH PRODUCTS"
+                       value="{{ search_query|default:'' }}"
+                       maxlength="100">
+
+                <button type="submit" aria-label="Search">
+                    <img src="{% static 'img/ui/search.png' %}" alt="">
+                </button>
+
+            </form>
+
+            <div class="header-actions">
+
+                {% if user.is_authenticated %}
+
+                <details class="account-menu nav-dropdown">
+
+                    <summary>MY ACCOUNT</summary>
+
+                    <div class="dropdown account-dropdown">
+                        <a href="{% url 'accounts:profile' %}">My Profile</a>
+                        <a href="{% url 'accounts:addresses' %}">Saved Addresses</a>
+
+
+                        {% if user.is_staff %}
+
+                        <a href="{% url 'admin:index' %}">
+                            Admin Panel
+                        </a>
+
+                        {% endif %}
+
+                        <form action="{% url 'accounts:sign_out' %}"
+                              method="post">
+
+                            {% csrf_token %}
+
+                            {% with namespace=request.resolver_match.namespace %}
+
+                                {% if namespace == "core" or namespace == "catalog" %}
+
+                                <input type="hidden"
+                                       name="next"
+                                       value="{{ request.get_full_path }}">
+
+                                {% endif %}
+
+                            {% endwith %}
+
+                            <button class="menu-button" type="submit">
+                                Sign out
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </details>
+
+                {% else %}
+
+                <a class="sign-in-link"
+                   href="{% url 'accounts:sign_in' %}?next={{ request.get_full_path|urlencode }}">
+                    SIGN IN
+                </a>
+
+                {% endif %}
+
+                <button class="icon-button"
+                        type="button"
+                        disabled
+                        aria-label="Wishlist (coming soon)"
+                        title="Wishlist is not yet connected">
+
+                    <img src="{% static 'img/ui/heart.png' %}" alt="">
+
+                </button>
+
+                <button class="icon-button"
+                        type="button"
+                        disabled
+                        aria-label="Cart (coming soon)"
+                        title="Cart is not yet connected">
+
+                    <img src="{% static 'img/ui/cart.png' %}" alt="">
+
+                </button>
+
+            </div>
+
+        </div>
+
+        <nav class="primary-nav" aria-label="Main navigation">
+
+            <details class="nav-dropdown category-menu">
+
+                <summary>
+
+                    <img class="category-grid-icon"
+                         src="{% static 'img/ui/categories.png' %}"
+                         alt="">
+
+                    ALL CATEGORIES
+
+                    <img class="nav-arrow"
+                         src="{% static 'img/ui/down-arrow.png' %}"
+                         alt="">
+
+                </summary>
+
+                <div class="dropdown">
+
+                    <a href="{% url 'catalog:shop' %}">
+                        All products
+                    </a>
+
+                    {% for category in nav_categories %}
+
+                    <a href="{% url 'catalog:category' category.slug %}">
+
+                        {% if category.icon %}
+
+                        <img src="{{ category.icon.url }}"
+                             alt=""
+                             data-fallback="{% static 'img/ui/leaf.png' %}">
+
+                        {% endif %}
+
+                        {{ category.name }}
+
+                    </a>
+
+                    {% endfor %}
+
+                </div>
+
+            </details>
+
+            <a href="{% url 'core:about_us' %}">
+                ABOUT US
+            </a>
+
+            <details class="nav-dropdown shop-menu">
+
+                <summary>
+                    SHOP <span aria-hidden="true">⌄</span>
+                </summary>
+
+                <div class="dropdown">
+
+                    <a href="{% url 'catalog:shop' %}">
+                        View all products
+                    </a>
+
+                    {% for category in nav_categories %}
+
+                    <a class="dropdown-heading"
+                       href="{% url 'catalog:category' category.slug %}">
+                        {{ category.name }}
+                    </a>
+
+                    {% for product_type in category.active_types %}
+
+                    <a class="type-link"
+                       href="{% url 'catalog:product_type' category.slug product_type.slug %}">
+                        {{ product_type.name }}
+                    </a>
+
+                    {% endfor %}
+
+                    {% endfor %}
+
+                </div>
+
+            </details>
+
+            <a href="{% url 'core:enquiry' %}">
+                ENQUIRY
+            </a>
+
+        </nav>
+
+    </header>
+
+    {% if messages %}
+
+    <div class="site-messages content-width" aria-live="polite">
+
+        {% for message in messages %}
+
+        <div class="site-alert {{ message.tags }}">
+            {{ message }}
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% endif %}
+
+    <main id="main-content">
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+    <footer class="site-footer">
+
+        <div class="footer-grid content-width">
+
+            <div class="footer-brand">
+
+                <a class="brand" href="{% url 'core:home' %}">
+
+                    {% if site_settings.footer_logo %}
+
+                    <img class="brand-logo"
+                         data-brand-image
+                         src="{{ site_settings.footer_logo.url }}"
+                         alt="{{ site_settings.site_name }}">
+
+                    {% endif %}
+
+                    <span class="brand-fallback" {% if site_settings.footer_logo %}hidden{% endif %}>
+
+                        <strong>{{ site_settings.site_name }}</strong>
+
+                        <small>{{ site_settings.tagline }}</small>
+
+                    </span>
+
+                </a>
+
+                {% if site_settings.social_urls %}
+
+                <div class="social-links">
+
+                    {% for platform,url in site_settings.social_urls.items %}
+
+                    <a href="{{ url }}" rel="noopener noreferrer">
+                        {{ platform|capfirst }}
+                    </a>
+
+                    {% endfor %}
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+            <div>
+
+                <h2>CATEGORIES</h2>
+
+                <ul>
+
+                    {% for category in nav_categories %}
+
+                    <li>
+                        <a href="{% url 'catalog:category' category.slug %}">
+                            {{ category.name }}
+                        </a>
+                    </li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </div>
+
+            <div>
+
+                <h2>INFORMATION</h2>
+
+                <ul>
+
+                    <li>
+                        <a href="{% url 'core:about_us' %}">
+                            About us
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{% url 'core:content_page' 'shipping-policy' %}">
+                            Shipping Policy
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{% url 'core:content_page' 'privacy-policy' %}">
+                            Privacy Policy
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{% url 'core:content_page' 'return-refund' %}">
+                            Return &amp; Refund
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
+
+            <div>
+
+                <h2>CONTACT US</h2>
+
+                <ul class="contact-list">
+
+                    {% if site_settings.phone %}
+
+                    <li>{{ site_settings.phone }}</li>
+
+                    {% endif %}
+
+                    {% if site_settings.contact_email %}
+
+                    <li>
+                        <a href="mailto:{{ site_settings.contact_email }}">
+                            {{ site_settings.contact_email }}
+                        </a>
+                    </li>
+
+                    {% endif %}
+
+                    {% if site_settings.address %}
+
+                    <li>{{ site_settings.address|linebreaksbr }}</li>
+
+                    {% endif %}
+
+                </ul>
+
+                {% if not site_settings.phone and not site_settings.contact_email and not site_settings.address %}
+
+                <p>Contact details await confirmation.</p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </footer>
+
+</body>
+
+</html>

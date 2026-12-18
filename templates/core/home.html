@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ site_settings.site_name }} | {{ site_settings.tagline }}{% endblock %}
+{% block extra_head %}
+
+<link rel="stylesheet" href="{% static 'css/certifications.css' %}">
+
+{% endblock %}
+{% block content %}
+<section class="hero{% if not hero_main %} hero-empty{% endif %}">
+    {% if hero_main %}
+        <img class="hero-main-image" src="{{ hero_main.image.url }}" alt="{{ hero_main.title }}" data-fallback="{% static 'img/ui/placeholder.png' %}">
+    {% endif %}
+    <div class="hero-copy">
+        <h1>{% if hero_main %}{{ hero_main.title }}{% else %}{{ site_settings.site_name }}{% endif %}</h1>
+        {% if hero_main.subtitle %}<p>{{ hero_main.subtitle }}</p>{% elif not hero_main %}<p>{{ site_settings.tagline }}</p>{% endif %}
+        {% if hero_main.link_url %}<a class="button button-green" href="{{ hero_main.link_url }}">Shop Now</a>{% endif %}
+    </div>
+    {% if hero_secondary %}
+        <img class="hero-secondary-image" src="{{ hero_secondary.image.url }}" alt="{{ hero_secondary.title }}" data-fallback="{% static 'img/ui/placeholder.png' %}">
+    {% endif %}
+</section>
+
+<section class="content-width categories-section" aria-labelledby="categories-heading">
+    <h2 class="section-heading" id="categories-heading">ALL CATEGORIES</h2>
+    <div class="section-link"><a href="{% url 'catalog:shop' %}">View all Products</a></div>
+    <div class="category-cards">
+        {% for category in categories %}
+        <a class="category-card" href="{% url 'catalog:category' category.slug %}">
+            {% if category.image %}
+                <img src="{{ category.image.url }}" alt="{{ category.name }}" loading="lazy" data-fallback="{% static 'img/ui/placeholder.png' %}">
+            {% else %}
+                <img src="{% static 'img/ui/placeholder.png' %}" alt="" loading="lazy">
+            {% endif %}
+            <h3>{{ category.name|upper }}{% if category.slug != 'herbal-products' %} PRODUCTS{% endif %}</h3>
+        </a>
+        {% empty %}
+            <p class="empty-state">No categories have been published yet.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="content-width featured-section" aria-labelledby="best-selling-heading">
+    <h2 class="featured-heading" id="best-selling-heading">OUR BEST <span>SELLING</span> PRODUCTS</h2>
+    <div class="featured-cards">
+        {% for product in best_sellers %}
+            {% include "components/product_card.html" with product=product %}
+        {% empty %}
+            <p class="empty-state">Featured products will appear here when configured.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="content-width featured-section" aria-labelledby="top-rated-heading">
+    <h2 class="featured-heading" id="top-rated-heading">OUR <span>TOP RATED</span> PRODUCTS</h2>
+    <div class="featured-cards">
+        {% for product in top_rated %}
+            {% include "components/product_card.html" with product=product %}
+        {% empty %}
+            <p class="empty-state">Top-rated products will appear after ratings have been verified.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="testimonial-section">
+    <div class="testimonial-grid content-width">
+        <h2>Here’s what our happy customers are saying</h2>
+        {% for testimonial in testimonials %}
+            {% include "components/testimonial.html" with testimonial=testimonial %}
+        {% empty %}
+            <p class="testimonial-empty">Approved customer feedback will appear here.</p>
+        {% endfor %}
+    </div>
+    <div class="content-width testimonial-more"><a href="{% url 'core:testimonials' %}">View more</a></div>
+</section>
+
+<section class="highlights content-width" aria-label="Business highlights">
+    {% for highlight in highlights %}
+    <article class="highlight">
+        {% if highlight.icon %}<img src="{{ highlight.icon.url }}" loading="lazy" alt="" data-fallback="{% static 'img/ui/leaf.png' %}">{% endif %}
+        <div><h3>{{ highlight.title }}</h3><p>{{ highlight.description }}</p></div>
+    </article>
+    {% endfor %}
+</section>
+{% if certifications %}
+
+<section class="certifications content-width"
+         aria-label="Certifications">
+
+    {% for certification in certifications %}
+
+    <div class="certification-item">
+
+        <img src="{{ certification.logo.url }}"
+             alt="{{ certification.name }}"
+             loading="lazy">
+
+    </div>
+
+    {% endfor %}
+
+</section>
+
+{% endif %}
+{% endblock %}

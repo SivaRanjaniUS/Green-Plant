@@ -1,4 +1,4 @@
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -56,17 +56,37 @@ def redirect_to_sign_in(destination=""):
 class CustomerLoginView(LoginView):
 
     template_name = "accounts/auth.html"
+
     authentication_form = CustomerLoginForm
+
+    redirect_authenticated_user = True
 
     extra_context = {
         "title": "SIGN IN",
         "button_text": "SIGN IN",
-        "mode": "sign_in"
+        "mode": "sign_in",
     }
 
+    def get_redirect_url(self):
+
+        destination = super().get_redirect_url()
+
+        if urlsplit(destination).path == reverse("accounts:sign_in"):
+            return ""
+
+        return destination
+
     def form_valid(self, form):
+
         response = super().form_valid(form)
+
         self.request.session.pop("auth_next", None)
+
+        messages.success(
+            self.request,
+            "Signed in successfully."
+        )
+
         return response
 
 

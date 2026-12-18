@@ -1,0 +1,8 @@
+{% load static %}
+<article class="testimonial-card">
+    {% if testimonial.image %}
+        <img src="{{ testimonial.image.url }}" alt="" loading="lazy" data-fallback="{% static 'img/ui/placeholder.png' %}">
+    {% endif %}
+    <blockquote>{{ testimonial.quote }}</blockquote>
+    <p class="testimonial-author">{{ testimonial.customer_name }}{% if testimonial.location %} · {{ testimonial.location }}{% endif %}</p>
+</article>

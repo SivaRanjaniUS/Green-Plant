@@ -99,3 +99,7 @@ path(
     name="password_reset_complete"
 ),
 ]
+
+# Sessions 13-14: customer account pages
+from .customer_urls import urlpatterns as customer_urlpatterns
+urlpatterns += customer_urlpatterns

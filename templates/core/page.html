@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ page_title }} | {{ site_settings.site_name }}{% endblock %}
+{% block content %}
+<section class="information-page content-width">
+    <h1 class="section-heading">{{ page_title|upper }}</h1>
+    {% if content %}
+        {% if content.image %}<img class="content-page-image" src="{{ content.image.url }}" alt="{{ content.title }}" data-fallback="{% static 'img/ui/placeholder.png' %}">{% endif %}
+        <div class="page-body">{{ content.body|linebreaks }}</div>
+    {% else %}
+        <p class="empty-state">{{ unavailable_message|default:"This page is not currently published." }}</p>
+    {% endif %}
+</section>
+{% endblock %}

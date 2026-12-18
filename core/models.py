@@ -174,3 +174,40 @@ class ContentPage(models.Model):
 
     def __str__(self):
         return self.title
+
+class Certification(models.Model):
+
+    name = models.CharField(max_length=150, unique=True)
+
+    logo = models.ImageField(
+        upload_to="certifications/",
+        validators=[validate_image_upload]
+    )
+
+    evidence_reference = models.CharField(
+        max_length=255,
+        blank=True
+    )
+
+    is_demo = models.BooleanField(default=True)
+
+    is_active = models.BooleanField(default=False)
+
+    display_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["display_order", "name"]
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        if self.is_active and not self.is_demo:
+
+            if not self.evidence_reference.strip():
+                raise ValidationError({
+                    "evidence_reference":
+                    "Provide supporting evidence before publishing."
+                })
+
+    def __str__(self):
+        return self.name

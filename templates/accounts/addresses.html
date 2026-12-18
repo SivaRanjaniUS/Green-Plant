@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Saved Addresses | {{ site_settings.site_name }}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/customer.css' %}">
+{% endblock %}
+{% block content %}
+<section class="content-width customer-area">
+    <h1 class="section-heading">Saved Addresses</h1>
+    <div class="customer-actions">
+        <a class="button button-green" href="{% url 'accounts:address_add' %}">Add Address</a>
+        <a href="{% url 'accounts:profile' %}">My Profile</a>
+    </div>
+    <div class="customer-addresses">
+        {% for address in addresses %}
+        <article class="customer-address">
+            {% if address.is_default %}<p class="address-default">Default address</p>{% endif %}
+            <h2>{{ address.full_name }}</h2>
+            <p>{{ address.address_line1 }}</p>
+            {% if address.address_line2 %}<p>{{ address.address_line2 }}</p>{% endif %}
+            <p>{{ address.city }}, {{ address.state }} - {{ address.postal_code }}</p>
+            <p>{{ address.country }}</p>
+            <p>{{ address.phone }}</p>
+            <div class="customer-actions">
+                <a href="{% url 'accounts:address_edit' address.pk %}">Edit</a>
+                <a href="{% url 'accounts:address_delete' address.pk %}">Remove</a>
+                {% if not address.is_default %}
+                <form method="post" action="{% url 'accounts:address_default' address.pk %}">
+                    {% csrf_token %}
+                    <button class="customer-link" type="submit">Set as default</button>
+                </form>
+                {% endif %}
+            </div>
+        </article>
+        {% empty %}
+        <p class="empty-state">You haven't saved any addresses yet.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

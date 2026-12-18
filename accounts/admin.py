@@ -74,3 +74,6 @@ class CustomUserAdmin(UserAdmin):
             return (*self.readonly_fields, "email")
 
         return self.readonly_fields
+
+# Sessions 13-14: read-only staff address access
+from . import customer_admin

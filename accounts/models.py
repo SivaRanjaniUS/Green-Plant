@@ -79,3 +79,6 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.email
+
+# Sessions 13-14: saved addresses
+from .customer_models import Address

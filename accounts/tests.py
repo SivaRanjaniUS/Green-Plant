@@ -174,7 +174,7 @@ class AuthenticationTests(TestCase):
 
         self.assertRedirects(
             response,
-            reverse("accounts:sign_in_success")
+            reverse("core:home")
         )
 
         self.assertIn("_auth_user_id", self.client.session)
@@ -223,7 +223,7 @@ class AuthenticationTests(TestCase):
 
         self.assertRedirects(
             response,
-            reverse("accounts:sign_in")
+            reverse("core:home")
         )
 
         self.assertNotIn("_auth_user_id", self.client.session)
@@ -257,7 +257,7 @@ class AuthenticationTests(TestCase):
 
         self.assertRedirects(
             response,
-            reverse("accounts:sign_in_success")
+            reverse("core:home")
         )
 
     # Test 12

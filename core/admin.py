@@ -120,3 +120,31 @@ class ContentPageAdmin(admin.ModelAdmin):
     prepopulated_fields = {"slug": ("title",)}
 
     search_fields = ("title", "body")
+
+from .models import Certification
+
+
+@admin.register(Certification)
+class CertificationAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "name",
+        "is_demo",
+        "is_active",
+        "display_order",
+    )
+
+    list_filter = (
+        "is_demo",
+        "is_active",
+    )
+
+    search_fields = (
+        "name",
+        "evidence_reference",
+    )
+
+    ordering = (
+        "display_order",
+        "name",
+    )

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Customer feedback | {{ site_settings.site_name }}{% endblock %}
+{% block content %}
+<section class="content-width information-page">
+    <h1 class="section-heading">CUSTOMER FEEDBACK</h1>
+    <div class="testimonial-list">
+        {% for testimonial in testimonials %}
+            {% include "components/testimonial.html" with testimonial=testimonial %}
+        {% empty %}
+            <p class="empty-state">No approved customer feedback yet.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

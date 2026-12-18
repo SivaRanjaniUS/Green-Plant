@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ page_title }} | {{ site_settings.site_name }}{% endblock %}
+{% block content %}
+<section class="content-width product-list-section">
+    <h1 class="section-heading">{{ page_title }}</h1>
+    {% if search_query %}<p class="search-summary">Results for “{{ search_query }}” ({{ page_obj.paginator.count }})</p>{% endif %}
+    {% if page_obj %}
+        <p class="stage-notice">Cart, wishlist and checkout will be connected in the next development milestone.</p>
+    {% endif %}
+    <div class="product-list">
+    {% for product in page_obj %}
+        <article class="product-row">
+            <div class="product-picture">
+                <button type="button" class="wishlist-button" disabled aria-label="Wishlist for {{ product.name }} (coming soon)">
+                    <img src="{% static 'img/ui/heart.png' %}" alt="">
+                </button>
+                <a href="{% url 'catalog:product_detail' product.slug %}">
+                    {% with picture=product.images.all.0 %}
+                    {% if picture %}
+                        <img class="product-photo" src="{{ picture.image.url }}" alt="{{ picture.alt_text|default:product.name }}" loading="lazy" data-fallback="{% static 'img/ui/placeholder.png' %}">
+                    {% else %}
+                        <img class="product-photo" src="{% static 'img/ui/placeholder.png' %}" alt="Product image not available" loading="lazy">
+                    {% endif %}
+                    {% endwith %}
+                </a>
+            </div>
+            <div class="product-description">
+                <h2><a href="{% url 'catalog:product_detail' product.slug %}">{{ product.name }}{% if product.size_label %} - {{ product.size_label }}{% endif %}</a></h2>
+                <p>{{ product.description }}</p>
+                <p class="row-price">
+                    {% if product.sale_price %}<del>₹{{ product.price|floatformat:2 }}</del>{% endif %}
+                    ₹{{ product.current_price|floatformat:2 }}
+                </p>
+                {% if not product.is_in_stock %}<p class="stock-notice">Out of stock</p>{% endif %}
+                <div class="product-actions">
+                    <button class="button button-yellow" type="button" disabled>BUY NOW</button>
+                    <button class="button button-green" type="button" disabled>ADD TO CART</button>
+                </div>
+            </div>
+        </article>
+    {% empty %}
+        <div class="empty-state">
+            <p>No matching products found.</p>
+            <a class="button button-yellow" href="{% url 'catalog:shop' %}">View all products</a>
+        </div>
+    {% endfor %}
+    </div>
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="pagination" aria-label="Product pages">
+            {% if page_obj.has_previous %}<a href="?q={{ search_query|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}<a href="?q={{ search_query|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+        </nav>
+    {% endif %}
+</section>
+{% endblock %}

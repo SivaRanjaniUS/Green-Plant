@@ -149,9 +149,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_URL = "accounts:sign_in"
 
-LOGIN_REDIRECT_URL = "accounts:sign_in_success"
+LOGIN_REDIRECT_URL = "core:home"
 
-LOGOUT_REDIRECT_URL = "accounts:sign_in"
+LOGOUT_REDIRECT_URL = "core:home"
 
 PASSWORD_RESET_TIMEOUT = 3600
 

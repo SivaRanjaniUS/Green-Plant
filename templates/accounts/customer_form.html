@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ page_title }} | {{ site_settings.site_name }}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/customer.css' %}">
+{% endblock %}
+{% block content %}
+<section class="content-width customer-area">
+    <h1 class="section-heading">{{ page_title }}</h1>
+    <form class="customer-form" method="post">
+        {% csrf_token %}
+        {% if is_profile %}
+        <div class="customer-field">
+            <label>Email address</label>
+            <p>{{ request.user.email }}</p>
+        </div>
+        {% else %}
+        <p>Delivery addresses in India only.</p>
+        {% endif %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+        <div class="customer-field">
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+            {{ field.errors }}
+        </div>
+        {% endfor %}
+        <div class="customer-actions">
+            <button class="button button-green" type="submit">Save</button>
+            <a class="button button-yellow" href="{% url cancel_url_name %}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
