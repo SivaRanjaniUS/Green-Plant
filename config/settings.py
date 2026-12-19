@@ -159,3 +159,11 @@ PASSWORD_RESET_TIMEOUT = 3600
 DEFAULT_FROM_EMAIL = "Green Plant <no-reply@greenplant.example>"
 
 SECURE_REFERRER_POLICY = "strict-origin"
+
+# Green Plant Razorpay test configuration
+import os
+from dotenv import load_dotenv
+load_dotenv(BASE_DIR / ".env")
+RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "")
+RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "")
+RAZORPAY_WEBHOOK_SECRET = os.environ.get("RAZORPAY_WEBHOOK_SECRET", "")

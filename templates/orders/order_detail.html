@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}Order {{ order.order_number }} | {{ site_settings.site_name }}{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/orders.css' %}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/orders.css' %}">
+{% if order.status == "awaiting_payment" %}<script src="https://checkout.razorpay.com/v1/checkout.js" defer></script><script src="{% static 'js/order_payment.js' %}" defer></script>{% endif %}
+{% endblock %}
 {% block content %}
 <section class="content-width order-area">
     <h1 class="section-heading">ORDER DETAILS</h1>
@@ -11,13 +13,19 @@
     </div>
     {% if order.status == "awaiting_payment" %}
     <div class="order-info">
-        {% if order.payment_started_at %}
+        {% if order.payment_attempt.state == "failed" %}
+        <strong>Last payment failed. You can retry this order.</strong>
+        {% elif order.payment_started_at %}
         <strong>Payment is awaiting confirmation.</strong>
         {% else %}
         <strong>Your items are reserved until {{ order.reserved_until|date:"d M Y, h:i A" }}.</strong>
         {% endif %}
-        <p>No payment has been confirmed. Payment integration is the next development step.</p>
+        <p>No payment has been confirmed yet. This checkout uses test payments only.</p>
     </div>
+    {% elif order.status == "review" %}
+    <div class="order-info"><strong>Payment requires review.</strong><p>Please contact support. Do not make another payment.</p></div>
+    {% elif order.paid_at %}
+    <div class="order-info"><strong>Test payment confirmed.</strong><p>Thank you for your order. No real money was transferred.</p></div>
     {% elif order.status == "cancelled" %}
     <div class="order-info"><strong>Your unpaid order was cancelled.</strong><p>Reserved items have been released. No payment was taken.</p></div>
     {% elif order.status == "expired" %}
@@ -45,7 +53,27 @@
             <div class="checkout-line"><span>Shipping</span><strong>{% if order.shipping_amount == 0 %}FREE{% else %}₹{{ order.shipping_amount|floatformat:2 }}{% endif %}</strong></div>
             <div class="checkout-line checkout-total"><strong>TOTAL</strong><strong>₹{{ order.total|floatformat:2 }}</strong></div>
             <small>Prices include applicable taxes.</small>
-            {% block payment_actions %}{% endblock %}
+            {% block payment_actions %}
+            {% if order.status == "awaiting_payment" %}
+                <form id="payment-start" action="{% url 'orders:payment_start' order.public_id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="button button-green checkout-pay">{% if order.payment_attempt.state == "failed" %}Retry Payment{% else %}Pay Now{% endif %} — ₹{{ order.total|floatformat:2 }}</button>
+                </form>
+                <p id="payment-feedback" role="status" aria-live="polite"></p>
+                <small>Test payment only. Do not enter real card or banking details.</small>
+                <form id="payment-confirm" method="post" action="{% url 'orders:payment_confirm' order.public_id %}" hidden>
+                    {% csrf_token %}
+                    <input name="razorpay_payment_id" type="hidden">
+                    <input name="razorpay_order_id" type="hidden">
+                    <input name="razorpay_signature" type="hidden">
+                </form>
+                <form id="payment-check" method="post" action="{% url 'orders:payment_check' order.public_id %}" {% if not order.payment_started_at %}hidden{% endif %}>
+                    {% csrf_token %}<button type="submit" class="shopping-text-button">Check payment status</button>
+                </form>
+            {% elif order.paid_at %}
+                <a class="button button-green checkout-pay" href="{% url 'orders:receipt' order.public_id %}">Download Payment Receipt</a>
+            {% endif %}
+            {% endblock %}
             {% if order.status == "awaiting_payment" and not order.payment_started_at and not order.paid_at %}
             <details>
                 <summary class="shopping-text-button">Cancel unpaid order</summary>

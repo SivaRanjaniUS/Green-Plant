@@ -71,7 +71,7 @@ def checkout(request):
 @require_GET
 def order_list(request):
     service.release_expired_orders()
-    page = Paginator(Order.objects.filter(user=request.user), 10).get_page(request.GET.get("page"))
+    page = Paginator(Order.objects.filter(user=request.user).select_related("payment_attempt"), 10).get_page(request.GET.get("page"))
     return render(request, "orders/order_list.html", {"page_obj": page})
 
 
@@ -82,8 +82,12 @@ def order_detail(request, public_id):
     order = get_object_or_404(Order, public_id=public_id, user=request.user)
     service.expire_unstarted_order(order.pk)
     order.refresh_from_db()
-    return render(request, "orders/order_detail.html", {"order": order,
+    response = render(request, "orders/order_detail.html", {"order": order,
         "resume_checkout": request.GET.get("resume_checkout") == "1"})
+    # Scope the external payment popup exception to the awaiting-payment page.
+    if order.status == Order.Status.AWAITING_PAYMENT:
+        response["Cross-Origin-Opener-Policy"] = "same-origin-allow-popups"
+    return response
 
 
 @login_required

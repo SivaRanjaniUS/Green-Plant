@@ -9,7 +9,7 @@
         {% for order in page_obj %}
         <article class="order-card">
             <div><h2>{{ order.order_number }}</h2><p>{{ order.created_at|date:"d M Y, h:i A" }}</p></div>
-            <div><span class="order-state">{{ order.get_status_display }}</span><p><strong>₹{{ order.total|floatformat:2 }}</strong></p></div>
+            <div><span class="order-state">{% if order.status == "awaiting_payment" and order.payment_attempt.state == "failed" %}Payment failed — retry{% else %}{{ order.get_status_display }}{% endif %}</span><p><strong>₹{{ order.total|floatformat:2 }}</strong></p></div>
             <a class="button button-green" href="{% url 'orders:detail' order.public_id %}">View Order</a>
         </article>
         {% empty %}
