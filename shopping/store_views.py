@@ -20,6 +20,8 @@ def return_to(request, fallback):
 
 @require_GET
 def cart(request):
+    from orders.checkout_services import release_expired_orders
+    release_expired_orders()
     rows = services.cart_rows(request)
     return render(request, "shopping/cart.html", {
         "rows": rows, "subtotal": services.cart_total(rows),
@@ -34,6 +36,8 @@ def wishlist(request):
 
 @require_POST
 def cart_add(request, product_id):
+    from orders.checkout_services import release_expired_orders
+    release_expired_orders()
     try:
         services.change_cart(request, product_id, request.POST.get("quantity", "1"))
         messages.success(request, "Product added to your cart.")
@@ -44,6 +48,8 @@ def cart_add(request, product_id):
 
 @require_POST
 def cart_update(request, product_id):
+    from orders.checkout_services import release_expired_orders
+    release_expired_orders()
     error = ""
     try:
         if request.POST.get("quantity") == "0":
@@ -101,24 +107,11 @@ def wishlist_remove(request, product_id):
 
 @require_POST
 def buy_now(request, product_id):
+    from orders.checkout_services import release_expired_orders
+    release_expired_orders()
     try:
         services.set_buy_now(request, product_id, request.POST.get("quantity", "1"))
     except services.ShoppingError as error:
         messages.error(request, str(error))
         return return_to(request, "catalog:shop")
     return redirect(reverse("shopping:checkout") + "?mode=buy-now")
-
-
-@login_required
-@require_GET
-def checkout(request):
-    # Checkout entry point. The orders module will replace this review page
-    # with shipping, order creation and payment in the next milestone.
-    mode = "buy-now" if request.GET.get("mode") == "buy-now" else "cart"
-    rows = services.checkout_rows(request, mode)
-    if not rows or not all(row["valid"] for row in rows):
-        messages.error(request, "Please select available products and valid quantities before checkout.")
-        return redirect("shopping:cart" if mode == "cart" else "catalog:shop")
-    return render(request, "shopping/checkout_review.html", {
-        "rows": rows, "subtotal": services.cart_total(rows), "mode": mode,
-    })

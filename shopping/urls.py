@@ -1,5 +1,6 @@
 from django.urls import path
 from . import store_views as views
+from orders import checkout_views
 
 app_name = "shopping"
 urlpatterns = [
@@ -11,5 +12,5 @@ urlpatterns = [
     path("wishlist/add/<int:product_id>/", views.wishlist_add, name="wishlist_add"),
     path("wishlist/remove/<int:product_id>/", views.wishlist_remove, name="wishlist_remove"),
     path("buy-now/<int:product_id>/", views.buy_now, name="buy_now"),
-    path("checkout/", views.checkout, name="checkout"),
+    path("checkout/", checkout_views.checkout, name="checkout"),
 ]

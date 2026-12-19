@@ -7,6 +7,8 @@ from .selectors import visible_products
 
 
 def render_products(request, products, page_title, search_query=""):
+    from orders.checkout_services import release_expired_orders
+    release_expired_orders()
     page_obj = Paginator(products, 12).get_page(request.GET.get("page"))
     return render(request, "catalog/product_list.html", {
         "page_title": page_title,

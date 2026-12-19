@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}My Orders | {{ site_settings.site_name }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/orders.css' %}">{% endblock %}
+{% block content %}
+<section class="content-width order-area">
+    <h1 class="section-heading">MY ORDERS</h1>
+    <div class="orders-list">
+        {% for order in page_obj %}
+        <article class="order-card">
+            <div><h2>{{ order.order_number }}</h2><p>{{ order.created_at|date:"d M Y, h:i A" }}</p></div>
+            <div><span class="order-state">{{ order.get_status_display }}</span><p><strong>₹{{ order.total|floatformat:2 }}</strong></p></div>
+            <a class="button button-green" href="{% url 'orders:detail' order.public_id %}">View Order</a>
+        </article>
+        {% empty %}
+        <div class="empty-state"><h2>No orders yet</h2><p>Browse our products to get started.</p><a class="button button-yellow" href="{% url 'catalog:shop' %}">Shop Now</a></div>
+        {% endfor %}
+    </div>
+    {% if page_obj.has_other_pages %}
+    <nav class="order-pagination" aria-label="Order pages">
+        {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+    </nav>
+    {% endif %}
+</section>
+{% endblock %}

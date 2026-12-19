@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Checkout | {{ site_settings.site_name }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/orders.css' %}"><script defer src="{% static 'js/orders.js' %}"></script>{% endblock %}
+{% block content %}
+<section class="content-width order-area">
+    <h1 class="section-heading">CHECKOUT</h1>
+    <form method="post" class="checkout-layout" data-order-submit>
+        {% csrf_token %}
+        {{ form.quote }}
+        <div class="checkout-shipping">
+            <h2>Billing and Shipping</h2>
+            <p class="checkout-email"><strong>Email:</strong> {{ user.email }}</p>
+            {{ form.non_field_errors }}
+            {{ form.quote.errors }}
+            {{ form.address.errors }}
+            {% if addresses %}
+            <fieldset class="checkout-addresses">
+                <legend>Choose your delivery address</legend>
+                {% for address in addresses %}
+                <div class="checkout-address">
+                <label class="checkout-address-choice">
+                    <input type="radio" name="address" value="{{ address.pk }}" {% if selected_address == address.pk|stringformat:"s" %}checked{% endif %} required>
+                    <span>
+                        <strong>{{ address.full_name }}</strong>
+                        {% if address.is_default %}<span class="checkout-default">Default</span>{% endif %}
+                        <span>{{ address.address_line1 }}{% if address.address_line2 %}, {{ address.address_line2 }}{% endif %}</span>
+                        <span>{{ address.city }}, {{ address.state }} – {{ address.postal_code }}</span>
+                        <span>{{ address.country }} · {{ address.phone }}</span>
+                    </span>
+                </label>
+                <a href="{% url 'accounts:address_edit' address.pk %}?checkout={{ mode }}">Edit</a>
+                </div>
+                {% endfor %}
+            </fieldset>
+            {% else %}
+            <p>You haven't added a delivery address yet.</p>
+            {% endif %}
+            <a class="button button-green checkout-add" href="{% url 'accounts:address_add' %}?checkout={{ mode }}">Add {% if addresses %}another {% endif %}address</a>
+            <div class="checkout-field">
+                {{ form.alternative_phone.label_tag }}
+                {{ form.alternative_phone }}
+                {{ form.alternative_phone.errors }}
+            </div>
+            <p>{{ shipping_settings.delivery_note }}</p>
+            <p><a href="{{ back_url }}">{% if mode == "buy-now" %}Return to product{% else %}Return to cart{% endif %}</a></p>
+        </div>
+        <aside class="checkout-summary">
+            <h2>Your Product</h2>
+            <div class="checkout-lines">
+                {% for row in rows %}
+                <div class="checkout-line">
+                    <div><strong>{{ row.product.name }}</strong><small>{{ row.product.size_label }} · Qty {{ row.quantity }}</small></div>
+                    <strong>₹{{ row.line_total|floatformat:2 }}</strong>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="checkout-line"><span>Sub Total</span><strong>₹{{ subtotal|floatformat:2 }}</strong></div>
+            <div class="checkout-line"><span>Shipping</span><strong>{% if shipping_amount == 0 %}FREE{% else %}₹{{ shipping_amount|floatformat:2 }}{% endif %}</strong></div>
+            <small>Free shipping on orders above ₹{{ shipping_settings.free_shipping_above|floatformat:2 }}.</small>
+            <div class="checkout-line checkout-total"><strong>TOTAL</strong><strong>₹{{ total|floatformat:2 }}</strong></div>
+            <small>Prices include applicable taxes.</small>
+            {% if addresses %}
+            <button class="button button-yellow checkout-pay" type="submit">PAY NOW</button>
+            {% else %}
+            <a class="button button-yellow checkout-pay" href="{% url 'accounts:address_add' %}?checkout={{ mode }}">ADD DELIVERY ADDRESS</a>
+            {% endif %}
+        </aside>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Order {{ order.order_number }} | {{ site_settings.site_name }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/orders.css' %}">{% endblock %}
+{% block content %}
+<section class="content-width order-area">
+    <h1 class="section-heading">ORDER DETAILS</h1>
+    <div class="order-detail-heading">
+        <div><h2>{{ order.order_number }}</h2><p>{{ order.created_at|date:"d M Y, h:i A" }}</p></div>
+        <span class="order-state">{{ order.get_status_display }}</span>
+    </div>
+    {% if order.status == "awaiting_payment" %}
+    <div class="order-info">
+        {% if order.payment_started_at %}
+        <strong>Payment is awaiting confirmation.</strong>
+        {% else %}
+        <strong>Your items are reserved until {{ order.reserved_until|date:"d M Y, h:i A" }}.</strong>
+        {% endif %}
+        <p>No payment has been confirmed. Payment integration is the next development step.</p>
+    </div>
+    {% elif order.status == "cancelled" %}
+    <div class="order-info"><strong>Your unpaid order was cancelled.</strong><p>Reserved items have been released. No payment was taken.</p></div>
+    {% elif order.status == "expired" %}
+    <div class="order-info"><strong>Your reservation has expired.</strong><p>Start checkout again to reserve available stock.</p></div>
+    {% endif %}
+    <div class="checkout-layout">
+        <div class="checkout-shipping">
+            <h2>Billing and Shipping</h2>
+            <p><strong>{{ order.shipping_address.full_name }}</strong></p>
+            <p>{{ order.shipping_address.address_line1 }}{% if order.shipping_address.address_line2 %}, {{ order.shipping_address.address_line2 }}{% endif %}</p>
+            <p>{{ order.shipping_address.city }}, {{ order.shipping_address.state }} – {{ order.shipping_address.postal_code }}</p>
+            <p>{{ order.shipping_address.country }}</p>
+            <p>{{ order.shipping_address.phone }}</p>
+            {% if order.alternative_phone %}<p>Alternative phone: {{ order.alternative_phone }}</p>{% endif %}
+            <p>{{ order.customer_email }}</p>
+            <h2 class="order-history-heading">Order history</h2>
+            <ol class="order-history">{% for entry in order.status_history.all %}<li><strong>{{ entry.get_status_display }}</strong><small>{{ entry.changed_at|date:"d M Y, h:i A" }}</small></li>{% endfor %}</ol>
+        </div>
+        <aside class="checkout-summary">
+            <h2>Your Product</h2>
+            {% for item in order.items.all %}
+            <div class="checkout-line"><div><strong>{{ item.product_name }}</strong><small>{{ item.size_label }} · Qty {{ item.quantity }} × ₹{{ item.unit_price|floatformat:2 }}</small></div><strong>₹{{ item.line_total|floatformat:2 }}</strong></div>
+            {% endfor %}
+            <div class="checkout-line"><span>Sub Total</span><strong>₹{{ order.subtotal|floatformat:2 }}</strong></div>
+            <div class="checkout-line"><span>Shipping</span><strong>{% if order.shipping_amount == 0 %}FREE{% else %}₹{{ order.shipping_amount|floatformat:2 }}{% endif %}</strong></div>
+            <div class="checkout-line checkout-total"><strong>TOTAL</strong><strong>₹{{ order.total|floatformat:2 }}</strong></div>
+            <small>Prices include applicable taxes.</small>
+            {% block payment_actions %}{% endblock %}
+            {% if order.status == "awaiting_payment" and not order.payment_started_at and not order.paid_at %}
+            <details>
+                <summary class="shopping-text-button">Cancel unpaid order</summary>
+                <p>Cancel this unpaid order and release the reserved items? Your cart will not be changed.</p>
+                <form method="post" action="{% url 'orders:cancel_unpaid' order.public_id %}">
+                    {% csrf_token %}
+                    {% if resume_checkout %}<input type="hidden" name="resume_checkout" value="1">{% endif %}
+                    <button class="button button-green checkout-pay" type="submit">{% if resume_checkout %}Confirm &amp; Review New Checkout{% else %}Confirm Cancellation{% endif %}</button>
+                </form>
+            </details>
+            {% endif %}
+        </aside>
+    </div>
+    <div class="order-navigation"><a class="button button-green" href="{% url 'orders:list' %}">My Orders</a><a href="{% url 'catalog:shop' %}">Continue Shopping</a>{% if order.status == "expired" and order.source == "cart" %}<a href="{% url 'shopping:cart' %}">Return to Cart</a>{% endif %}</div>
+</section>
+{% endblock %}

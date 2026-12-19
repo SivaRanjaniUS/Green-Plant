@@ -19,3 +19,5 @@ if settings.DEBUG:
     )
 
 urlpatterns += [path("shopping/", include("shopping.urls"))]
+
+urlpatterns += [path("orders/", include("orders.urls"))]

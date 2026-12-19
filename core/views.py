@@ -14,6 +14,8 @@ from .models import (
 
 def home(request):
 
+    from orders.checkout_services import release_expired_orders
+    release_expired_orders()
     banners = list(
         Banner.objects.filter(is_active=True)[:2]
     )

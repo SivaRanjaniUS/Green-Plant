@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .customer_forms import AddressForm, CustomerProfileForm
@@ -47,6 +48,10 @@ def addresses(request):
 @login_required
 @require_http_methods(["GET", "POST"])
 def address_form(request, pk=None):
+    checkout_mode = request.POST.get("checkout_mode", "") if request.method == "POST" else request.GET.get("checkout", "")
+    if checkout_mode not in ("cart", "buy-now"):
+        checkout_mode = ""
+    checkout_return = reverse("shopping:checkout") + "?mode=" + checkout_mode if checkout_mode else ""
     if request.method == "POST":
         with transaction.atomic():
             lock_customer(request.user)
@@ -68,6 +73,8 @@ def address_form(request, pk=None):
                 new_address.is_default = make_default
                 new_address.save()
                 messages.success(request, "Address saved successfully.")
+                if checkout_return:
+                    return redirect(checkout_return + "&address=" + str(new_address.pk))
                 return redirect("accounts:addresses")
     else:
         address = get_object_or_404(Address, pk=pk, user=request.user) if pk else None
@@ -77,6 +84,8 @@ def address_form(request, pk=None):
         "form": form,
         "page_title": "Edit Address" if pk else "Add Address",
         "cancel_url_name": "accounts:addresses",
+        "checkout_mode": checkout_mode,
+        "checkout_return": checkout_return,
     })
 
 
