@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}My Profile | {{ site_settings.site_name }}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/customer.css' %}">
+{% endblock %}
+{% block content %}
+<section class="content-width customer-area">
+    <h1 class="section-heading">My Profile</h1>
+    <div class="customer-form">
+        <div class="customer-field">
+            <strong>Account type</strong>
+            <p>{% if user.is_superuser %}Administrator{% elif user.is_staff %}Staff{% else %}Customer{% endif %}</p>
+        </div>
+        <div class="customer-field"><strong>Name</strong><p>{{ user.get_full_name|default:"Not provided" }}</p></div>
+        <div class="customer-field"><strong>Email address</strong><p>{{ user.email }}</p></div>
+        <div class="customer-field"><strong>Mobile number</strong><p>{{ user.phone|default:"Not provided" }}</p></div>
+        <div class="customer-actions">
+            <a class="button button-green" href="{% url 'accounts:profile_edit' %}">Edit Profile</a>
+            <a href="{% url 'accounts:addresses' %}">Saved Addresses</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Checkout | {{ site_settings.site_name }}{% endblock %}
+{% block content %}
+<section class="content-width shopping-area">
+    <h1 class="section-heading">CHECKOUT</h1>
+    <div class="shopping-list">
+        {% for row in rows %}
+        <article class="shopping-row">
+            {% include "shopping/product_image.html" with product=row.product %}
+            <div><h2>{{ row.product.name }}</h2><p>{{ row.product.size_label }} · Qty {{ row.quantity }}</p></div>
+            <strong>₹{{ row.line_total|floatformat:2 }}</strong>
+        </article>
+        {% endfor %}
+    </div>
+    <div class="shopping-summary">
+        <div class="shopping-total"><span>Subtotal</span><strong>₹{{ subtotal|floatformat:2 }}</strong></div>
+        <p>Shipping and payment will be connected in the orders milestone.</p>
+        <a href="{% url 'accounts:addresses' %}">Manage saved addresses</a>
+        <a href="{% url 'shopping:cart' %}">Return to cart</a>
+    </div>
+</section>
+{% endblock %}

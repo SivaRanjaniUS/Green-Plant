@@ -1,0 +1,8 @@
+{% load static %}
+{% with picture=product.images.all.0 %}
+    {% if picture %}
+    <img class="shopping-product-image" src="{{ picture.image.url }}" alt="{{ picture.alt_text|default:product.name }}" loading="lazy" data-fallback="{% static 'img/ui/placeholder.png' %}">
+    {% else %}
+    <img class="shopping-product-image" src="{% static 'img/ui/placeholder.png' %}" alt="Product image not available">
+    {% endif %}
+{% endwith %}

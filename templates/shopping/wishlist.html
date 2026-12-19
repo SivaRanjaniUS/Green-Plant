@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load shopping_tags %}
+{% block title %}Wishlist | {{ site_settings.site_name }}{% endblock %}
+{% block content %}
+<section class="content-width shopping-area">
+    <h1 class="section-heading">MY WISHLIST</h1>
+    <div class="shopping-list">
+        {% for row in rows %}
+        <article class="shopping-row">
+            {% include "shopping/product_image.html" with product=row.product %}
+            <div>
+                <h2>{% if row.visible %}<a href="{% url 'catalog:product_detail' row.product.slug %}">{{ row.product.name }}</a>{% else %}{{ row.product.name }}{% endif %}</h2>
+                <p>{{ row.product.size_label }}</p>
+                <p>₹{{ row.product.current_price|floatformat:2 }}</p>
+                {% if not row.valid %}<p class="shopping-error">Currently unavailable</p>{% endif %}
+                <div class="shopping-actions">
+                    {% cart_quantity cart_quantities row.product.pk as qty %}
+                    {% if qty %}
+                        {% if row.available %}
+                            {% include "shopping/quantity_controls.html" with product=row.product qty=qty max_qty=row.available allow_zero=True %}
+                        {% else %}
+                            <a href="{% url 'shopping:cart' %}">View Cart</a>
+                        {% endif %}
+                    {% else %}
+                    <form method="post" action="{% url 'shopping:cart_add' row.product.pk %}" data-shopping-action>
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="button button-green" {% if not row.valid %}disabled{% endif %}>Add to Cart</button>
+                    </form>
+                    {% endif %}
+                    <form method="post" action="{% url 'shopping:wishlist_remove' row.product.pk %}" data-shopping-action>
+                        {% csrf_token %}
+                        <button type="submit" class="shopping-text-button">Remove</button>
+                    </form>
+                </div>
+            </div>
+        </article>
+        {% empty %}
+        <div class="empty-state">
+            <h2>Your wishlist is empty</h2>
+            <a class="button button-yellow" href="{% url 'catalog:shop' %}">Explore Products</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -81,6 +81,8 @@ class CustomerLoginView(LoginView):
         response = super().form_valid(form)
 
         self.request.session.pop("auth_next", None)
+        from shopping.services import merge_guest_shopping
+        merge_guest_shopping(self.request)
 
         messages.success(
             self.request,

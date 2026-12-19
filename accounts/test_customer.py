@@ -36,7 +36,7 @@ class CustomerAccountTests(TestCase):
                                  fetch_redirect_response=False)
 
     def test_update_own_profile_cannot_change_email_or_role(self):
-        response = self.client.post(reverse("accounts:profile"), {
+        response = self.client.post(reverse("accounts:profile_edit"), {
             "first_name": "Demo", "last_name": "Customer", "phone": "9876543210",
             "is_staff": "on", "email": "attacker@example.com",
         })

@@ -17,6 +17,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="{% static 'css/storefront.css' %}">
+    <link rel="stylesheet" href="{% static 'css/shopping.css' %}">
+    <script defer src="{% static 'js/shopping.js' %}"></script>
     <script src="{% static 'js/storefront.js' %}" defer></script>
 
     {% block extra_head %}{% endblock %}
@@ -79,6 +81,7 @@
                     <summary>MY ACCOUNT</summary>
 
                     <div class="dropdown account-dropdown">
+                        <p class="shopping-account-type">{% if user.is_superuser %}Administrator{% elif user.is_staff %}Staff{% else %}Customer{% endif %}</p>
                         <a href="{% url 'accounts:profile' %}">My Profile</a>
                         <a href="{% url 'accounts:addresses' %}">Saved Addresses</a>
 
@@ -106,6 +109,11 @@
 
                                 {% endif %}
 
+                            {% if namespace == "shopping" %}
+                                {% if request.resolver_match.url_name == "cart" or request.resolver_match.url_name == "wishlist" %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                {% endif %}
+                            {% endif %}
                             {% endwith %}
 
                             <button class="menu-button" type="submit">
@@ -127,25 +135,15 @@
 
                 {% endif %}
 
-                <button class="icon-button"
-                        type="button"
-                        disabled
-                        aria-label="Wishlist (coming soon)"
-                        title="Wishlist is not yet connected">
-
+                <a class="icon-button shopping-icon" href="{% url 'shopping:wishlist' %}" aria-label="Wishlist, {{ wishlist_count }} items">
                     <img src="{% static 'img/ui/heart.png' %}" alt="">
+                    {% if wishlist_count %}<span class="shopping-count">{{ wishlist_count }}</span>{% endif %}
+                </a>
 
-                </button>
-
-                <button class="icon-button"
-                        type="button"
-                        disabled
-                        aria-label="Cart (coming soon)"
-                        title="Cart is not yet connected">
-
+                <a class="icon-button shopping-icon" href="{% url 'shopping:cart' %}" aria-label="Cart, {{ cart_count }} items">
                     <img src="{% static 'img/ui/cart.png' %}" alt="">
-
-                </button>
+                    {% if cart_count %}<span class="shopping-count">{{ cart_count }}</span>{% endif %}
+                </a>
 
             </div>
 

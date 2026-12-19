@@ -5,16 +5,12 @@
 <section class="content-width product-list-section">
     <h1 class="section-heading">{{ page_title }}</h1>
     {% if search_query %}<p class="search-summary">Results for “{{ search_query }}” ({{ page_obj.paginator.count }})</p>{% endif %}
-    {% if page_obj %}
-        <p class="stage-notice">Cart, wishlist and checkout will be connected in the next development milestone.</p>
-    {% endif %}
+    
     <div class="product-list">
     {% for product in page_obj %}
         <article class="product-row">
             <div class="product-picture">
-                <button type="button" class="wishlist-button" disabled aria-label="Wishlist for {{ product.name }} (coming soon)">
-                    <img src="{% static 'img/ui/heart.png' %}" alt="">
-                </button>
+                {% include "shopping/wishlist_button.html" with product=product %}
                 <a href="{% url 'catalog:product_detail' product.slug %}">
                     {% with picture=product.images.all.0 %}
                     {% if picture %}
@@ -33,10 +29,7 @@
                     ₹{{ product.current_price|floatformat:2 }}
                 </p>
                 {% if not product.is_in_stock %}<p class="stock-notice">Out of stock</p>{% endif %}
-                <div class="product-actions">
-                    <button class="button button-yellow" type="button" disabled>BUY NOW</button>
-                    <button class="button button-green" type="button" disabled>ADD TO CART</button>
-                </div>
+                {% include "shopping/catalog_actions.html" with product=product %}
             </div>
         </article>
     {% empty %}

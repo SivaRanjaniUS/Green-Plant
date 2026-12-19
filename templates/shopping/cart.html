@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart | {{ site_settings.site_name }}{% endblock %}
+{% block content %}
+<section class="content-width shopping-area">
+    <h1 class="section-heading">SHOPPING CART</h1>
+    {% if rows %}
+    <div class="shopping-layout">
+        <div class="shopping-list">
+            {% for row in rows %}
+            <article class="shopping-row" data-cart-row="{{ row.product.pk }}">
+                {% include "shopping/product_image.html" with product=row.product %}
+                <div>
+                    <h2>{% if row.visible %}<a href="{% url 'catalog:product_detail' row.product.slug %}">{{ row.product.name }}</a>{% else %}{{ row.product.name }}{% endif %}</h2>
+                    <p>{{ row.product.size_label }}</p>
+                    <p>₹{{ row.product.current_price|floatformat:2 }} each</p>
+                    <p class="shopping-error" data-cart-stock-warning {% if row.valid %}hidden{% endif %}>Quantity unavailable. Please update or remove this item.</p>
+                    {% if row.available %}
+                    {% include "shopping/quantity_controls.html" with product=row.product qty=row.quantity max_qty=row.available allow_zero=False %}
+                    {% endif %}
+                    <form method="post" action="{% url 'shopping:cart_remove' row.product.pk %}" data-shopping-action>
+                        {% csrf_token %}
+                        <button type="submit" class="shopping-text-button">Remove</button>
+                    </form>
+                </div>
+                <strong data-cart-line-total="{{ row.product.pk }}">₹{{ row.line_total|floatformat:2 }}</strong>
+            </article>
+            {% endfor %}
+        </div>
+        <aside class="shopping-summary">
+            <h2>Order Summary</h2>
+            <div class="shopping-total"><span>Subtotal</span><strong data-cart-subtotal>₹{{ subtotal|floatformat:2 }}</strong></div>
+            <p>Delivery charges calculated at checkout.</p>
+            <a class="button button-green" data-checkout-link href="{% url 'shopping:checkout' %}" {% if not can_checkout %}hidden{% endif %}>CHECKOUT</a>
+            <p class="shopping-error" data-checkout-blocked {% if can_checkout %}hidden{% endif %}>Resolve unavailable items before checkout.</p>
+            <a href="{% url 'catalog:shop' %}">Continue Shopping</a>
+        </aside>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h2>Your cart is empty</h2>
+        <p>Add products to begin shopping.</p>
+        <a class="button button-yellow" href="{% url 'catalog:shop' %}">Continue Shopping</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

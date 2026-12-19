@@ -1,0 +1,16 @@
+{% load static %}
+{% if product.pk in wishlist_ids %}
+<form method="post" action="{% url 'shopping:wishlist_remove' product.pk %}" class="wishlist-form" data-shopping-action>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" class="wishlist-button wishlist-selected" aria-label="Remove {{ product.name }} from wishlist" aria-pressed="true">♥</button>
+</form>
+{% else %}
+<form method="post" action="{% url 'shopping:wishlist_add' product.pk %}" class="wishlist-form" data-shopping-action>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" class="wishlist-button" aria-label="Save {{ product.name }} to wishlist" aria-pressed="false">
+        <img src="{% static 'img/ui/heart.png' %}" alt="">
+    </button>
+</form>
+{% endif %}

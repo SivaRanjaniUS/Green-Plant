@@ -1,0 +1,12 @@
+<form method="post" action="{% url 'shopping:cart_update' product.pk %}" class="quantity-form" data-cart-quantity data-product-id="{{ product.pk }}" data-confirmed="{{ qty }}" data-shopping-action>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <label class="sr-only" for="quantity-{{ product.pk }}">Quantity of {{ product.name }}</label>
+    <div class="quantity-controls">
+        <button type="button" class="quantity-step" data-step="-1" aria-label="Decrease {{ product.name }} quantity">−</button>
+        <input id="quantity-{{ product.pk }}" name="quantity" type="number" min="{% if allow_zero %}0{% else %}1{% endif %}" max="{{ max_qty }}" value="{{ qty }}" required>
+        <button type="button" class="quantity-step" data-step="1" aria-label="Increase {{ product.name }} quantity">+</button>
+        <button type="submit" class="shopping-text-button quantity-update">Update</button>
+    </div>
+    <small class="quantity-status" aria-live="polite"></small>
+</form>

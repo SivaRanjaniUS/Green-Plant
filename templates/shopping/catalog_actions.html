@@ -1,0 +1,24 @@
+{% load shopping_tags %}
+{% cart_quantity cart_quantities product.pk as qty %}
+<div class="product-actions">
+    <form action="{% url 'shopping:buy_now' product.pk %}" method="post" data-shopping-action>
+        {% csrf_token %}
+        <input type="hidden" name="quantity" value="1">
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="button button-yellow" type="submit" {% if not product.is_in_stock %}disabled{% endif %}>BUY NOW</button>
+    </form>
+    {% if qty %}
+        {% if product.is_in_stock %}
+            {% include "shopping/quantity_controls.html" with qty=qty max_qty=product.available_stock allow_zero=True %}
+        {% else %}
+            <a class="button button-green" href="{% url 'shopping:cart' %}">View Cart</a>
+        {% endif %}
+    {% else %}
+    <form action="{% url 'shopping:cart_add' product.pk %}" method="post" data-shopping-action>
+        {% csrf_token %}
+        <input type="hidden" name="quantity" value="1">
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="button button-green" type="submit" {% if not product.is_in_stock %}disabled{% endif %}>ADD TO CART</button>
+    </form>
+    {% endif %}
+</div>

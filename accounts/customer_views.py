@@ -15,8 +15,14 @@ def lock_customer(user):
 
 
 @login_required
-@require_http_methods(["GET", "POST"])
+@require_http_methods(["GET"])
 def profile(request):
+    return render(request, "accounts/profile.html")
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def profile_edit(request):
     form = CustomerProfileForm(request.POST if request.method == "POST" else None,
                                instance=request.user)
     if request.method == "POST" and form.is_valid():
@@ -26,8 +32,8 @@ def profile(request):
         return redirect("accounts:profile")
 
     return render(request, "accounts/customer_form.html", {
-        "form": form, "page_title": "My Profile",
-        "is_profile": True, "cancel_url_name": "core:home"
+        "form": form, "page_title": "Edit Profile",
+        "is_profile": True, "cancel_url_name": "accounts:profile",
     })
 
 
