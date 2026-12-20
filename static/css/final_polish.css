@@ -1,0 +1,79 @@
+/* Final Figma alignment, added after original storefront CSS. */
+.primary-nav .shop-menu > summary { gap: 15px; }
+.shop-arrow { display: inline-block; width: 9px; height: 9px; border: solid currentColor;
+    border-width: 0 2px 2px 0; transform: rotate(45deg); margin-top: -5px; }
+.shop-menu[open] > summary { color: var(--yellow); }
+.shop-menu[open] .shop-arrow { transform: rotate(225deg); margin-top: 5px; }
+.category-menu[open] .nav-arrow { transform: rotate(180deg); }
+.primary-nav .category-menu .dropdown,
+.primary-nav .shop-menu .dropdown {
+    width: 25vw; min-width: 255px; max-width: 355px; left: 50%;
+    transform: translateX(-50%); border: none; box-shadow: 0 6px 13px #0001;
+    padding: 18px 0 21px; max-height: min(72vh, 650px);
+}
+.primary-nav .dropdown > a {
+    font-size: clamp(16px, 1.65vw, 23px); font-weight: 700;
+    border: 0; min-height: 57px; padding: 10px 22px;
+}
+.primary-nav .category-menu .dropdown > a { padding-left: 17%; gap: 20px; }
+.primary-nav .category-menu .dropdown > a img,
+.primary-nav .category-menu .category-menu-spacer { width: 34px; height: 34px; flex: 0 0 34px; object-fit: contain; }
+.primary-nav .shop-menu .dropdown > a { padding-left: 20%; }
+.featured-heading span { color: var(--yellow); text-shadow: 0 0 1px #595500, 0 1px 1px #595500; }
+.category-card-media { display: block; overflow: hidden; aspect-ratio: 1; }
+.category-card-media img { display: block; width: 100%; height: 100%; aspect-ratio: 1;
+    object-fit: cover; transform: scale(.96); transition: transform .45s ease; }
+.product-card-image { display: block; overflow: hidden; }
+.product-card-image img { display: block; transform: scale(.94); transition: transform .45s ease; }
+@media (hover: hover) and (pointer: fine) {
+    .category-card:hover .category-card-media img { transform: scale(1); }
+    .product-card:hover .product-card-image img { transform: scale(1.08); }
+}
+.category-card:focus-visible .category-card-media img,
+.product-card-image:focus-visible img { transform: scale(1); }
+.gp-certifications { width: min(850px, 85%); margin: 0 auto; padding: 22px 0 34px; text-align: center; }
+.gp-certification-row { display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: center; gap: clamp(36px, 12vw, 165px); }
+.gp-certification-row img { width: clamp(90px, 11vw, 148px); height: 86px; object-fit: contain; }
+.gp-demo-label { font-size: 12px; color: #505050; text-align: center; margin: 14px 0 0; }
+.gp-footer-social { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 16px auto 0; width: fit-content; }
+.gp-footer-social img { display: block; height: 24px; width: auto; }
+.site-footer .footer-brand { text-align: center; }
+.site-footer .footer-brand .brand { justify-content: center; }
+.site-footer .gp-contact-list li { display: flex; gap: 10px; align-items: flex-start; }
+.gp-contact-list img { width: 19px; height: 19px; object-fit: contain; flex: 0 0 19px; margin-top: 2px; }
+.gp-contact-note { font-size: 12px; color: #f3ebaa; }
+.enquiry-panel { background: #f1e99b; padding: 30px 20px 60px; min-height: 580px; }
+.enquiry-panel h1 { font-size: clamp(25px, 2.4vw, 34px); text-align: center; margin: 0 0 54px; }
+.enquiry-form { max-width: 760px; margin: 0 auto; }
+.enquiry-field { display: grid; grid-template-columns: 37% 63%; align-items: start; gap: 0; margin: 17px 0; }
+.enquiry-field label { font-size: clamp(18px, 2vw, 26px); font-weight: 700; padding: 5px 14px 0 0; }
+.enquiry-field input, .enquiry-field textarea { width: 100%; padding: 10px 12px; background: #fff; border: 1px solid #222; border-radius: 0; font: inherit; }
+.enquiry-field input { min-height: 50px; }
+.enquiry-field textarea { resize: vertical; min-height: 134px; }
+.enquiry-form .errorlist { color: #821d0f; font-size: 14px; list-style: none; margin-top: 4px; padding: 0; }
+.enquiry-note { color: #493f14; font-size: 14px; margin: 24px 0 15px; }
+.enquiry-form > button { display: flex; width: min(100%, 470px); margin: 28px auto 0; font-size: 24px; }
+@media (max-width: 850px) {
+    .primary-nav .category-menu .dropdown, .primary-nav .shop-menu .dropdown {
+        width: min(300px, 88vw); min-width: 0;
+    }
+    .gp-certification-row { gap: 32px; }
+    .primary-nav .dropdown > a { min-height: 44px; }
+}
+@media (max-width: 600px) {
+    .primary-nav .category-menu .dropdown, .primary-nav .shop-menu .dropdown {
+        width: min(285px, 92vw); left: 0; transform: none;
+    }
+    .primary-nav .category-menu .dropdown > a, .primary-nav .shop-menu .dropdown > a { padding-left: 16px; }
+    .gp-certification-row { gap: 14px; }
+    .gp-certification-row img { width: 82px; height: 60px; }
+    .enquiry-panel { padding: 28px 20px 40px; }
+    .enquiry-panel h1 { margin-bottom: 25px; }
+    .enquiry-field { grid-template-columns: 1fr; gap: 6px; }
+    .site-footer .footer-brand .brand { justify-content: flex-start; }
+    .gp-footer-social { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .category-card-media img, .product-card-image img { transition: none; }
+}

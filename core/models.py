@@ -50,6 +50,8 @@ class SiteSettings(models.Model):
 
     phone = models.CharField(max_length=30, blank=True)
 
+    website_display = models.CharField(max_length=200, blank=True)
+
     address = models.TextField(blank=True)
 
     social_urls = models.JSONField(
@@ -219,3 +221,18 @@ class Certification(models.Model):
 
     def __str__(self):
         return self.name
+
+class Enquiry(models.Model):
+    name = models.CharField(max_length=100)
+    phone = models.CharField(max_length=25)
+    email = models.EmailField()
+    message = models.TextField(max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_reviewed = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name_plural = "Enquiries"
+
+    def __str__(self):
+        return f"{self.name} — {self.created_at:%Y-%m-%d}"

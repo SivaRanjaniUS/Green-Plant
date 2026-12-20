@@ -22,6 +22,7 @@
     <script src="{% static 'js/storefront.js' %}" defer></script>
 
     {% block extra_head %}{% endblock %}
+<link rel="stylesheet" href="{% static 'css/final_polish.css' %}">
 </head>
 
 <body>
@@ -201,37 +202,15 @@
             </a>
 
             <details class="nav-dropdown shop-menu">
-
-                <summary>
-                    SHOP <span aria-hidden="true">⌄</span>
-                </summary>
-
+                <summary>SHOP <span class="shop-arrow" aria-hidden="true"></span></summary>
                 <div class="dropdown">
-
-                    <a href="{% url 'catalog:shop' %}">
-                        View all products
-                    </a>
-
+                    <a href="{% url 'catalog:shop' %}">View all products</a>
                     {% for category in nav_categories %}
-
-                    <a class="dropdown-heading"
-                       href="{% url 'catalog:category' category.slug %}">
-                        {{ category.name }}
-                    </a>
-
-                    {% for product_type in category.active_types %}
-
-                    <a class="type-link"
-                       href="{% url 'catalog:product_type' category.slug product_type.slug %}">
-                        {{ product_type.name }}
-                    </a>
-
+                        {% for product_type in category.active_types %}
+                            <a href="{% url 'catalog:product_type' category.slug product_type.slug %}">{{ product_type.name }}</a>
+                        {% endfor %}
                     {% endfor %}
-
-                    {% endfor %}
-
                 </div>
-
             </details>
 
             <a href="{% url 'core:enquiry' %}">
@@ -291,21 +270,11 @@
 
                 </a>
 
-                {% if site_settings.social_urls %}
-
-                <div class="social-links">
-
-                    {% for platform,url in site_settings.social_urls.items %}
-
-                    <a href="{{ url }}" rel="noopener noreferrer">
-                        {{ platform|capfirst }}
-                    </a>
-
-                    {% endfor %}
-
-                </div>
-
-                {% endif %}
+                <div class="gp-footer-social" aria-label="Social media">
+    {% if site_settings.social_urls.facebook %}<a href="{{ site_settings.social_urls.facebook }}" rel="noopener noreferrer" aria-label="Facebook"><img src="{% static 'img/ui/gp-final-facebook.png' %}" alt=""></a>{% else %}<span role="img" aria-label="Facebook (link not configured)"><img src="{% static 'img/ui/gp-final-facebook.png' %}" alt=""></span>{% endif %}
+    {% if site_settings.social_urls.instagram %}<a href="{{ site_settings.social_urls.instagram }}" rel="noopener noreferrer" aria-label="Instagram"><img src="{% static 'img/ui/gp-final-instagram.png' %}" alt=""></a>{% else %}<span role="img" aria-label="Instagram (link not configured)"><img src="{% static 'img/ui/gp-final-instagram.png' %}" alt=""></span>{% endif %}
+    {% if site_settings.social_urls.youtube %}<a href="{{ site_settings.social_urls.youtube }}" rel="noopener noreferrer" aria-label="YouTube"><img src="{% static 'img/ui/gp-final-youtube.png' %}" alt=""></a>{% else %}<span role="img" aria-label="YouTube (link not configured)"><img src="{% static 'img/ui/gp-final-youtube.png' %}" alt=""></span>{% endif %}
+</div>
 
             </div>
 
@@ -367,31 +336,13 @@
 
                 <h2>CONTACT US</h2>
 
-                <ul class="contact-list">
-
-                    {% if site_settings.phone %}
-
-                    <li>{{ site_settings.phone }}</li>
-
-                    {% endif %}
-
-                    {% if site_settings.contact_email %}
-
-                    <li>
-                        <a href="mailto:{{ site_settings.contact_email }}">
-                            {{ site_settings.contact_email }}
-                        </a>
-                    </li>
-
-                    {% endif %}
-
-                    {% if site_settings.address %}
-
-                    <li>{{ site_settings.address|linebreaksbr }}</li>
-
-                    {% endif %}
-
+                <ul class="contact-list gp-contact-list">
+                    {% if site_settings.phone %}<li><img src="{% static 'img/ui/gp-final-export.png' %}" alt=""><span>{{ site_settings.phone }}</span></li>{% endif %}
+                    {% if site_settings.contact_email %}<li><img src="{% static 'img/ui/gp-final-email.png' %}" alt=""><span>{{ site_settings.contact_email }}</span></li>{% endif %}
+                    {% if site_settings.website_display %}<li><img src="{% static 'img/ui/gp-final-website.png' %}" alt=""><span>{{ site_settings.website_display }}</span></li>{% endif %}
+                    {% if site_settings.address %}<li><img src="{% static 'img/ui/gp-final-location.png' %}" alt=""><span>{{ site_settings.address|linebreaksbr }}</span></li>{% endif %}
                 </ul>
+                <p class="gp-contact-note">Prototype contact details from the design reference.</p>
 
                 {% if not site_settings.phone and not site_settings.contact_email and not site_settings.address %}
 

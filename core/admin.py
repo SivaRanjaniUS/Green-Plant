@@ -148,3 +148,6 @@ class CertificationAdmin(admin.ModelAdmin):
         "display_order",
         "name",
     )
+
+# Register the staff-only enquiry review panel.
+from . import enquiry_admin  # noqa: F401

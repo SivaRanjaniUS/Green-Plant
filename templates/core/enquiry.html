@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Enquiry | {{ site_settings.site_name }}{% endblock %}
+{% block content %}
+<section class="enquiry-panel">
+    <h1>ENQUIRY</h1>
+    <form method="post" class="enquiry-form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for hidden in form.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+        {% for field in form.visible_fields %}
+        <div class="enquiry-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            <div>{{ field }}{{ field.errors }}</div>
+        </div>
+        {% endfor %}
+        <p class="enquiry-note">Training demonstration. Use sample contact details only; submissions are stored for the administrator to review.</p>
+        <button type="submit" class="button button-green">SUBMIT</button>
+    </form>
+</section>
+{% endblock %}

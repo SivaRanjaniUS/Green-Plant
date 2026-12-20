@@ -27,11 +27,13 @@
     <div class="category-cards">
         {% for category in categories %}
         <a class="category-card" href="{% url 'catalog:category' category.slug %}">
-            {% if category.image %}
+            <div class="category-card-media">
+{% if category.image %}
                 <img src="{{ category.image.url }}" alt="{{ category.name }}" loading="lazy" data-fallback="{% static 'img/ui/placeholder.png' %}">
             {% else %}
                 <img src="{% static 'img/ui/placeholder.png' %}" alt="" loading="lazy">
             {% endif %}
+</div>
             <h3>{{ category.name|upper }}{% if category.slug != 'herbal-products' %} PRODUCTS{% endif %}</h3>
         </a>
         {% empty %}
@@ -84,21 +86,15 @@
 </section>
 {% if certifications %}
 
-<section class="certifications content-width"
-         aria-label="Certifications">
-
-    {% for certification in certifications %}
-
-    <div class="certification-item">
-
-        <img src="{{ certification.logo.url }}"
-             alt="{{ certification.name }}"
-             loading="lazy">
-
+<section class="gp-certifications content-width" aria-label="Certification artwork">
+    <div class="gp-certification-row">
+        {% for certification in certifications %}
+            {% if certification.logo %}
+                <img src="{{ certification.logo.url }}" alt="{{ certification.name }}" loading="lazy" data-fallback="{% static 'img/ui/placeholder.png' %}">
+            {% endif %}
+        {% endfor %}
     </div>
-
-    {% endfor %}
-
+    <p class="gp-demo-label">Certification artwork is shown as a prototype reference, not verified accreditation.</p>
 </section>
 
 {% endif %}
