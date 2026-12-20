@@ -27,18 +27,21 @@ class SiteSettings(models.Model):
 
     header_logo = models.ImageField(
         upload_to="branding/",
+        max_length=255,
         blank=True,
         validators=[validate_image_upload]
     )
 
     footer_logo = models.ImageField(
         upload_to="branding/",
+        max_length=255,
         blank=True,
         validators=[validate_image_upload]
     )
 
     favicon = models.ImageField(
         upload_to="branding/",
+        max_length=255,
         blank=True,
         validators=[validate_image_upload]
     )
@@ -83,6 +86,7 @@ class Banner(models.Model):
 
     image = models.ImageField(
         upload_to="banners/",
+        max_length=255,
         validators=[validate_image_upload]
     )
 
@@ -113,6 +117,7 @@ class Testimonial(models.Model):
 
     image = models.ImageField(
         upload_to="testimonials/",
+        max_length=255,
         blank=True,
         validators=[validate_image_upload]
     )
@@ -136,6 +141,7 @@ class BusinessHighlight(models.Model):
 
     icon = models.ImageField(
         upload_to="highlights/",
+        max_length=255,
         blank=True,
         validators=[validate_image_upload]
     )
@@ -161,6 +167,7 @@ class ContentPage(models.Model):
 
     image = models.ImageField(
         upload_to="pages/",
+        max_length=255,
         blank=True,
         validators=[validate_image_upload]
     )
@@ -181,6 +188,7 @@ class Certification(models.Model):
 
     logo = models.ImageField(
         upload_to="certifications/",
+        max_length=255,
         validators=[validate_image_upload]
     )
 

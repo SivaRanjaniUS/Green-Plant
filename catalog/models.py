@@ -13,12 +13,14 @@ class Category(models.Model):
 
     image = models.ImageField(
         upload_to="categories/",
+        max_length=255,
         blank=True,
         validators=[validate_image_upload]
     )
 
     icon = models.ImageField(
         upload_to="category-icons/",
+        max_length=255,
         blank=True,
         validators=[validate_image_upload]
     )
@@ -207,6 +209,7 @@ class ProductImage(models.Model):
 
     image = models.ImageField(
         upload_to="products/",
+        max_length=255,
         validators=[validate_image_upload]
     )
 
