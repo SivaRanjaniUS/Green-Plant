@@ -20,6 +20,7 @@ class PaymentAttempt(models.Model):
     state = models.CharField(max_length=16, choices=State.choices, default=State.CREATING, db_index=True)
     method = models.CharField(max_length=24, blank=True)
     verified_at = models.DateTimeField(null=True, blank=True)
+    confirmation_email_sent_at = models.DateTimeField(null=True, blank=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

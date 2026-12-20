@@ -1,14 +1,63 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static reference_content %}
 {% block title %}{{ page_title }} | {{ site_settings.site_name }}{% endblock %}
 {% block content %}
-<section class="information-page content-width">
-    <h1 class="section-heading">{{ page_title|upper }}</h1>
+<section class="information-page gp-reference-page content-width" aria-labelledby="reference-title">
+    <h1 class="section-heading" id="reference-title">{{ page_title|upper }}</h1>
     {% if content %}
-        {% if content.image %}<img class="content-page-image" src="{{ content.image.url }}" alt="{{ content.title }}" data-fallback="{% static 'img/ui/placeholder.png' %}">{% endif %}
-        <div class="page-body">{{ content.body|linebreaks }}</div>
-    {% else %}
-        <p class="empty-state">{{ unavailable_message|default:"This page is not currently published." }}</p>
-    {% endif %}
+    {% with ref=content.body|reference_blocks %}
+        {% if ref.notice %}<p class="gp-reference-notice">{{ ref.notice }}</p>{% endif %}
+        {% if content.slug == "about-us" %}
+        <div class="gp-about-grid">
+            {% for section in ref.sections %}
+                <article class="gp-about-row {% if section.heading == 'Own Farm Cultivation' %}gp-about-farm{% endif %}">
+                    {% if section.heading == "Vanakkam!" %}
+                    <img src="{% static 'img/reference/gp-about-portrait.webp' %}" alt="Portrait from the supplied design reference" loading="lazy">
+                    {% elif section.heading == "Own Farm Cultivation" %}
+                    <img src="{% static 'img/reference/gp-about-farm.webp' %}" alt="Farm photograph from the supplied design reference" loading="lazy">
+                    {% endif %}
+                    <div>
+                        {% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}
+                        {% for paragraph in section.paragraphs %}<p>{{ paragraph|linebreaksbr }}</p>{% endfor %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+        {% else %}
+            {% if content.image %}<img class="content-page-image" src="{{ content.image.url }}" alt="{{ content.title }}">{% endif %}
+            <div class="gp-policy-copy">
+                {% for section in ref.sections %}
+                    <section>
+                        {% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}
+                        {% for paragraph in section.paragraphs %}<p>{{ paragraph|linebreaksbr }}</p>{% endfor %}
+                    </section>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    {% else %}<p class="empty-state">{{ unavailable_message|default:"This page is not currently published." }}</p>{% endif %}
 </section>
+{% if content.slug == "about-us" %}
+{% about_reference_extras as extras %}
+{% if extras.highlights %}
+<section class="highlights content-width" aria-label="Business highlights">
+    {% for highlight in extras.highlights %}
+    <article class="highlight">
+        {% if highlight.icon %}<img src="{{ highlight.icon.url }}" alt="" loading="lazy" data-fallback="{% static 'img/ui/leaf.png' %}">{% endif %}
+        <div><h3>{{ highlight.title }}</h3><p>{{ highlight.description }}</p></div>
+    </article>
+    {% endfor %}
+</section>
+{% endif %}
+{% if extras.certifications %}
+<section class="gp-certifications content-width" aria-label="Certification artwork">
+    <div class="gp-certification-row">
+        {% for certification in extras.certifications %}
+        {% if certification.logo %}<img src="{{ certification.logo.url }}" alt="{{ certification.name }}" loading="lazy">{% endif %}
+        {% endfor %}
+    </div>
+    <p class="gp-demo-label">Certification artwork is shown as a prototype reference, not verified accreditation.</p>
+</section>
+{% endif %}
+{% endif %}
 {% endblock %}

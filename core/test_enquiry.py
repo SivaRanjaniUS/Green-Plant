@@ -7,7 +7,7 @@ class EnquiryTests(TestCase):
     def setUp(self):
         self.url = reverse("core:enquiry")
         self.valid = {
-            "name": "Demo Customer", "phone": "+91 9000000000",
+            "name": "Demo Customer", "phone": "9000000000",
             "email": "demo@example.test", "message": "Is wholesale available?",
         }
 
@@ -24,7 +24,7 @@ class EnquiryTests(TestCase):
     def test_invalid_enquiry_not_saved(self):
         self.assertContains(
             self.client.post(self.url, {**self.valid, "phone": "abc", "email": "wrong"}),
-            "Enter a valid phone number",
+            "Enter a valid 10-digit phone number.",
         )
         self.assertFalse(Enquiry.objects.exists())
 
@@ -35,4 +35,14 @@ class EnquiryTests(TestCase):
     def test_csrf_required(self):
         response = Client(enforce_csrf_checks=True).post(self.url, self.valid)
         self.assertEqual(response.status_code, 403)
+        self.assertFalse(Enquiry.objects.exists())
+
+    def test_too_long_phone_rejected(self):
+        response = self.client.post(self.url, {**self.valid, "phone": "987654321012"})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Enquiry.objects.exists())
+
+    def test_one_character_message_rejected(self):
+        response = self.client.post(self.url, {**self.valid, "message": "j"})
+        self.assertContains(response, "at least 10 characters")
         self.assertFalse(Enquiry.objects.exists())

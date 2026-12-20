@@ -6,7 +6,7 @@ from .payment_models import PaymentAttempt, GatewayPayment
 
 @admin.register(PaymentAttempt)
 class PaymentAttemptAdmin(ReadOnlyAdmin):
-    list_display = ("order", "state", "amount_rupees", "method", "verified_at")
+    list_display = ("order", "state", "amount_rupees", "method", "verified_at", "confirmation_email_sent_at")
     list_filter = ("state", "method", "created_at")
     search_fields = ("order__order_number", "gateway_order_id", "gateway_payment_id")
     list_select_related = ("order",)

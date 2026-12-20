@@ -16,6 +16,34 @@ from . import payment_services as service
 
 @override_settings(RAZORPAY_KEY_ID="rzp_test_example", RAZORPAY_KEY_SECRET="test-secret", RAZORPAY_WEBHOOK_SECRET="test-webhook")
 class PaymentTests(TestCase):
+    def test_payment_confirmation_email_once_after_commit(self):
+        from django.core import mail
+        from django.test import override_settings
+        with override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"):
+            order = self.create_order()
+            self.begin(order)
+            self.capture(order)
+            with self.captureOnCommitCallbacks(execute=True):
+                self.callback(order)
+            attempt = PaymentAttempt.objects.get(order=order)
+            self.assertIsNotNone(attempt.confirmation_email_sent_at)
+            self.assertEqual(len(mail.outbox), 1)
+            self.assertEqual(mail.outbox[0].to, [order.customer_email])
+            with self.captureOnCommitCallbacks(execute=True):
+                self.callback(order)
+            self.assertEqual(len(mail.outbox), 1)
+
+    def test_email_failure_leaves_paid_order_intact(self):
+        order = self.create_order()
+        self.begin(order)
+        self.capture(order)
+        with patch("orders.payment_notifications.send_mail", side_effect=RuntimeError("test failure")):
+            with self.captureOnCommitCallbacks(execute=True):
+                self.callback(order)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PAID)
+        self.assertIsNone(PaymentAttempt.objects.get(order=order).confirmation_email_sent_at)
+
     @classmethod
     def setUpTestData(cls):
         category = Category.objects.create(name="Hair Care", slug="payment-hair")

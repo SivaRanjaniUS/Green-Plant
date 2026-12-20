@@ -77,3 +77,28 @@
 @media (prefers-reduced-motion: reduce) {
     .category-card-media img, .product-card-image img { transition: none; }
 }
+
+/* UAT closeout: preserve identical heart geometry in both states. */
+.wishlist-button { display: grid; place-items: center; width: 34px; height: 34px; padding: 4px; }
+.wishlist-button .gp-heart-icon { display: block; width: 23px; height: 23px; color: #076807; }
+.gp-reference-page { width: min(1200px, calc(100% - 64px)); padding-block: 36px 70px; }
+.gp-reference-notice { background: #faf7d7; border-left: 4px solid #8c8100; padding: 14px 18px; margin: 22px 0 40px; font-size: 14px; line-height: 1.7; }
+.gp-about-grid { display: grid; gap: 65px; padding-block: 15px; }
+.gp-about-row { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr); align-items: center; gap: clamp(22px, 5vw, 66px); }
+.gp-about-row.gp-about-farm { grid-template-columns: minmax(0, 1.3fr) minmax(0, .85fr); }
+.gp-about-row.gp-about-farm img { grid-column: 2; grid-row: 1; }
+.gp-about-row.gp-about-farm > div { grid-column: 1; grid-row: 1; }
+.gp-about-row img { width: 100%; max-width: 445px; height: auto; border-radius: 20px; object-fit: cover; justify-self: center; }
+.gp-about-row h2, .gp-policy-copy h2 { font-size: clamp(19px, 1.7vw, 25px); font-weight: 700; line-height: 1.4; margin: 0 0 8px; }
+.gp-about-row p, .gp-policy-copy p { margin: 0 0 11px; line-height: 1.75; font-size: clamp(15px, 1.25vw, 18px); }
+.gp-policy-copy { max-width: 1120px; margin-inline: auto; }
+.gp-policy-copy section { margin-bottom: 23px; }
+.gp-policy-copy section:first-child > p:first-child { font-weight: 700; }
+.gp-registration-help { max-width: 700px; margin: 18px auto; padding: 8px 16px; text-align: center; font-size: 14px; }
+.gp-registration-help a { text-decoration: underline; color: #076807; }
+@media (max-width: 680px) {
+    .gp-reference-page { width: calc(100% - 36px); padding-block: 26px 40px; }
+    .gp-about-row, .gp-about-row.gp-about-farm { grid-template-columns: 1fr; gap: 20px; }
+    .gp-about-row.gp-about-farm img, .gp-about-row.gp-about-farm > div { grid-column: auto; grid-row: auto; }
+    .gp-about-grid { gap: 35px; }
+}

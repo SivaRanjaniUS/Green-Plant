@@ -3,14 +3,14 @@
 <form method="post" action="{% url 'shopping:wishlist_remove' product.pk %}" class="wishlist-form" data-shopping-action>
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ request.get_full_path }}">
-    <button type="submit" class="wishlist-button wishlist-selected" aria-label="Remove {{ product.name }} from wishlist" aria-pressed="true">♥</button>
+    <button type="submit" class="wishlist-button wishlist-selected" aria-label="Remove {{ product.name }} from wishlist" aria-pressed="true"><svg class="gp-heart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </form>
 {% else %}
 <form method="post" action="{% url 'shopping:wishlist_add' product.pk %}" class="wishlist-form" data-shopping-action>
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ request.get_full_path }}">
     <button type="submit" class="wishlist-button" aria-label="Save {{ product.name }} to wishlist" aria-pressed="false">
-        <img src="{% static 'img/ui/heart.png' %}" alt="">
+        <svg class="gp-heart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
 </form>
 {% endif %}

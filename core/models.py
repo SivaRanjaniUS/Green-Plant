@@ -229,6 +229,8 @@ class Enquiry(models.Model):
     message = models.TextField(max_length=2000)
     created_at = models.DateTimeField(auto_now_add=True)
     is_reviewed = models.BooleanField(default=False)
+    reply_message = models.TextField(max_length=2000, blank=True, help_text="Save the response, then use Send saved reply in the enquiry list.")
+    replied_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ["-created_at"]

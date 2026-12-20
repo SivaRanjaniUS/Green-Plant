@@ -13,6 +13,7 @@ from shopping.cart_models import CartItem
 from .checkout_services import log_movement
 from .order_models import Order, InventoryMovement, StockReservation, OrderStatusHistory
 from .payment_models import PaymentAttempt, GatewayPayment
+from .payment_notifications import send_payment_confirmation
 
 logger = logging.getLogger(__name__)
 
@@ -235,6 +236,8 @@ def confirm_capture(attempt_id, payment):
     order.paid_at = now
     order.save(update_fields=["status", "paid_at", "updated_at"])
     OrderStatusHistory.objects.create(order=order, status=order.status, note="Razorpay test payment verified and stock consumed.")
+    # Email is attempted only after the verified payment and inventory commit.
+    transaction.on_commit(lambda attempt_id=attempt.pk: send_payment_confirmation(attempt_id), robust=True)
     return True
 
 
